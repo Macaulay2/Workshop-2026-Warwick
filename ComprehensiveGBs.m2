@@ -21,6 +21,10 @@ newPackage(
     )
 
 export {
+    "comprehensiveGroebnerBasis",
+    "ComprehensiveGroebnerBasis",
+    "strata",
+    "inputs",
     "comprehensiveGBMain",
     "comprehensiveGB",
     "comprehensiveGBOnGraph",
@@ -35,6 +39,83 @@ export {
 
 -- store all the maps and rings of a CGB computation in a object
 CGBData = new Type of HashTable
+
+-- store the output of a CGB computation
+-- ComprehensiveGroebnerBasis#"strata" = list of triples {E_i, N_i, G_i} of strata of CGBs
+-- ComprehensiveGroebnerBasis#"inputs" = (E, N, F) -- input
+-- ComprehensiveGroebnerBasis#"options" = OptionTable -- options for computing CGBs
+--
+-- Main idea: the object CGB should be reproducible with:
+-- comprehensiveGroebnerBasis(CGB#"inputs", CGB#"options")
+--
+ComprehensiveGroebnerBasis = new Type of HashTable
+
+net ComprehensiveGroebnerBasis := CGBOut -> (
+    numStrata := #CGBOut#"strata";
+    strategy := CGBOut#"options"#Strategy;
+    if CGBOut#"options"#Depth > 0 then (
+        "ComprehensiveGroebnerBasis[" | toString numStrata | " strata; Strategy " | toString strategy | "; Depth " | toString CGBOut#"options"#Depth |"]"
+        )
+    else (
+        "ComprehensiveGroebnerBasis[" | toString numStrata | " strata; Strategy " | toString strategy | "]"
+        )
+    )
+
+strata = method()
+strata ComprehensiveGroebnerBasis := CGBOut -> CGBOut#"strata"
+inputs = method()
+inputs ComprehensiveGroebnerBasis := CGBOut -> CGBOut#"inputs"
+options ComprehensiveGroebnerBasis := CGBOut -> CGBOut#"options" -- returns an OptionsTable
+
+
+-- wrapper for CBG computations
+comprehensiveGroebnerBasis = method(
+    Options => {
+        ReduceStrata => false,
+        Verbose => false,
+        Depth => -1,
+        CheckAssumption => true,
+        ICheckLoops => infinity,
+        Strategy => "KSW" -- "KSW", "SS", ...
+        }
+    )
+
+comprehensiveGroebnerBasis List := List => o -> F -> (
+    comprehensiveGroebnerBasis({}, {}, F, o)
+    )
+
+comprehensiveGroebnerBasis (List, List) := List => o -> (E, F) -> (
+    comprehensiveGroebnerBasis(E, {}, F, o)
+    )
+
+-- if E is empty then treated as {0}, i.e., V(E) the whole space
+-- if N is empty then treated as {1}, i.e., V(N) is empty
+comprehensiveGroebnerBasis (List, List, List) := List => o -> (E, N, F) -> (
+    local opts;
+    result := if o.Strategy == "SS" then (
+        opts = selectKeys(o, k -> k =!= ICheckLoops and k =!= Strategy);
+        if zero length N then print("-- warning: input 'N' ignored for Strategy 'SS'");
+        if zero length E then (
+            comprehensiveGBMain(F, opts)
+            )
+        else (
+            comprehensiveGBMain(F, E, opts)
+            )
+        )
+    else if o.Strategy == "KSW" then (
+        opts = selectKeys(o, k -> k === Depth or k === ICheckLoops);
+        parametricGBMain(E, N, F, opts)
+        )
+    else (
+        error("unknown Strategy " | toString o.Strategy);
+        );
+    new ComprehensiveGroebnerBasis from {
+        "strata" => result,
+        "inputs" => (E, N, F),
+        "options" => o
+        }
+    )
+
 
 
 ringOrder = method(); -- returns the monomial order of a polynomial ring
@@ -1437,3 +1518,64 @@ assert all(0..2, d -> isSubset(strata parametricGBMain(F, Depth => d), strata L)
 
 
 end --
+
+
+
+-* Development section *-
+restart
+debug needsPackage "ComprehensiveGBs"
+check "ComprehensiveGBs"
+
+uninstallPackage "ComprehensiveGBs"
+restart
+needsPackage "ComprehensiveGBs"
+installPackage "ComprehensiveGBs"
+viewHelp "ComprehensiveGBs"
+
+
+
+U = QQ[a, b, c];
+R = U[x, y, MonomialOrder => Lex];
+F = {a*x - b, b*y - a, c*x^2 - y, c*y^2 - x};
+L = parametricGBMain F;
+G = comprehensiveGroebnerBasis(F, Depth => 1)
+strata G
+inputs G
+options G
+
+
+Description
+       Text
+       Tree
+       Example
+       CannedExample
+     Acknowledgement
+     Contributors
+     References
+     Caveat
+     SeeAlso
+     Subnodes
+
+doc ///
+     Key
+     Headline
+     Usage
+       degreeMap phi
+     Inputs
+       phi: ...
+     Outputs
+     Consequences
+       Item
+     Description
+       Text
+       Example
+       CannedExample
+       Code
+       Pre
+     ExampleFiles
+     Contributors
+     References
+     Caveat
+     SeeAlso
+
+     ///
