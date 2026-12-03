@@ -94,7 +94,7 @@ comprehensiveGroebnerBasis (List, List, List) := List => o -> (E, N, F) -> (
     local opts;
     result := if o.Strategy == "SS" then (
         opts = selectKeys(o, k -> k =!= ICheckLoops and k =!= Strategy);
-        if zero length N then print("-- warning: input 'N' ignored for Strategy 'SS'");
+        if zero length N then print("-- warning: input 'N' ignored for Strategy 'SS'"); -- TODO supress warning if coming from other function call
         if zero length E then (
             comprehensiveGBMain(F, opts)
             )
@@ -116,6 +116,14 @@ comprehensiveGroebnerBasis (List, List, List) := List => o -> (E, N, F) -> (
         }
     )
 
+-- Future todo::
+comprehensiveGroebnerBasis ComprehensiveGroebnerBasis := o -> G -> (
+    -- resuming the computation
+    -- assuming that G was computed with some depth
+    -- and the new options o specify higher depth or -1
+    --
+    G
+    )
 
 
 ringOrder = method(); -- returns the monomial order of a polynomial ring
