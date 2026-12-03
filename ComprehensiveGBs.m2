@@ -122,8 +122,24 @@ comprehensiveGroebnerBasis ComprehensiveGroebnerBasis := o -> G -> (
     -- assuming that G was computed with some depth
     -- and the new options o specify higher depth or -1
     --
+    -- if the strategy is different then forget about the intermediate
+    -- computation and restart with new strategy from beginning
     G
     )
+
+-- create an Input Type: CGBInput (better name??)
+-- CGBInput#"E", CGBInput#"N", CGBInput#"F",
+-- it has a cache:
+-- CGBInput.cache# options => strata
+
+-- iterative CGB mode: goes through the depths one-by-one and caches the results
+-- then if the computation is interrupted then the last cached-point can be recovered
+-- taking inspiration from gb, we could have a 'status' / implement status of our output RandomObjects
+-- that tells us if the full CGB computation has finished
+
+-- for resuming computation, we will want to store all the rings and maps in the final object
+-- one idea - change the output type to a matrix (instead of a list of lists) or list of matrices
+-- and in one of the matrices, we cache the ring data
 
 
 ringOrder = method(); -- returns the monomial order of a polynomial ring
