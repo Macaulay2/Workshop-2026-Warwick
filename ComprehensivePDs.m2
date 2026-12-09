@@ -10,6 +10,14 @@ hasConstant (Ideal) := I -> (
 --by Yuki Ishihara and Kazurhiro Yokoyama
 
 
+cgbData := cgbDataFromRings R;
+    RFlat := cgbData#"RFlat";
+    KU := cgbData#"KU";
+    KUtoRFlat := cgbData#"KUtoRFlat";
+    RFlattoR := cgbData#"RFlattoR";
+    RtoRFlat := cgbData#"RtoRFlat";
+    RFlattoKU := cgbData#"RFlattoKU";
+
 
 --Function to obtain primary decomposition
 --and filtered primary decomposition: Q,Q'
@@ -19,18 +27,18 @@ filteredPrimDecomp (List, List) := (gI, hH) -> (
     R := ring I; --this should be K[A][X]
     X := gens R;
     H := ideal hH;
-    KA := ring H; --this should be K[A]
-    --all the below could come from our ringandmaps
-    RFlat := ; --this should be K[A,X]
-    RtoRFlat := map(RFlat, R, gens RFlat);
-    KAtoRFlat := map(RFlat, KA, take(gens RFlat, -#gens KA));
+    cgbData := cgbDataFromRings R;
+    RFlat := cgbData#"RFlat";
+    KA := cgbData#"KU";
+    KAtoRFlat := cgbData#"KUtoRFlat";
+    RtoRFlat := cgbData#"RtoRFlat";
     newI := ideal RtoRFlat(gI);
     newH := ideal KAtoRFlat(hH);
     if isMember(1, I) or isMember(1, newI + newH) then return {}; -- first check might me superflous in this case
     Q := primaryDecomposition(newI + newH); --this is a minimal primary decomposition
                                             --I think this needs to be decomposed in K[A,X](flat)
                                             --so I defined these two "new" ideals
-    groundIdeal := radical(eliminateVariables(X, I + ideal H));
+    groundIdeal := radical(eliminateVariables(X, newI + newH));
     Q' := select(Q, (
         q -> (
             radical(eliminateVariables(X, q)) == groundIdeal)
