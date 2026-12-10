@@ -10,13 +10,13 @@ hasConstant (Ideal) := I -> (
 --by Yuki Ishihara and Kazurhiro Yokoyama
 
 
-cgbData := cgbDataFromRings R;
-    RFlat := cgbData#"RFlat";
-    KU := cgbData#"KU";
-    KUtoRFlat := cgbData#"KUtoRFlat";
-    RFlattoR := cgbData#"RFlattoR";
-    RtoRFlat := cgbData#"RtoRFlat";
-    RFlattoKU := cgbData#"RFlattoKU";
+--cgbData := cgbDataFromRings R;
+--RFlat := cgbData#"RFlat";
+--KU := cgbData#"KU";
+--KUtoRFlat := cgbData#"KUtoRFlat";
+--RFlattoR := cgbData#"RFlattoR";
+--RtoRFlat := cgbData#"RtoRFlat";
+--RFlattoKU := cgbData#"RFlattoKU";
 
 
 --Function to obtain primary decomposition
@@ -56,7 +56,7 @@ strataFromFilteredPD (List, List) := (gI, Q) -> (
     R := ring I;
     F := QQ[t_1..t_((length Q)-1), gens R, gens coefficientRing R];
     T := (gens F)_{0..((length Q)-2)};
-    H := sum(apply(Q / (q -> sub(q, F)), T | {1-sum(T)}, (q,t) -> q*t))
+    H := sum(apply(Q / (q -> sub(q, F)), T | {1-sum(T)}, (q,t) -> q*t));
     G := gens gb H;
     needsPackage "ComprehensiveGBs";
     J1 := comprehensiveGBMain(G, Depth => 0); --only keep the N=h, and then do E+h
@@ -84,8 +84,9 @@ feasibleCPDS(List) := (gI)  -> (
         J1 := strataFromFilteredPD (gI,Q);
         J := intersect(J1 , Qrestparam); --this is the J from Prop 3.11
         seg := (h,J,Q);
-        CPDS := ;
+        CPDS := null;
         );
     CPDS
 );
-
+needsPackage "ComprehensiveGBs"
+--load "comprehensivePDs.m2"
