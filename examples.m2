@@ -399,3 +399,12 @@ netList M
 -- try examples of generic initial ideal 'gin'?
 -- recursion depth limit
 -- How big can we go?
+
+
+-----Example 3.12 from PPD
+load "ComprehensivePDs.m2"
+
+U= QQ[a];
+R=QQ[x,y, MonomialOrder => Lex];
+F={(x+a)*y^2, (x+a)*y};
+feasibleCPDS(F)

@@ -5,6 +5,15 @@ hasConstant (Ideal) := I -> (
     isMember()
 );
 
+eliminateVariables = method()
+eliminateVariables (List, CGBData) := (F, cgbData) -> (
+    R := cgbData#"R";
+    RtoRFlat := cgbData#"RtoRFlat";
+    Gflat := gens gb ideal (RtoRFlat \ F);
+    variableBlocks := select(ringOrder R, orderEntry -> first orderEntry =!= Weights);
+    cgbData#"RFlattoKU" selectInSubring(#variableBlocks, Gflat)
+)
+
 --Algorithm 1 of Comprehensive Systems for Primary
 --Decompositions of Parametric Ideals
 --by Yuki Ishihara and Kazurhiro Yokoyama
@@ -39,10 +48,10 @@ filteredPrimDecomp (List, List) := (gI, hH) -> (
     Q := primaryDecomposition(newI + newH); --this is a minimal primary decomposition
                                             --I think this needs to be decomposed in K[A,X](flat)
                                             --so I defined these two "new" ideals
-    groundIdeal := radical(sub(eliminateVariables(X, newI + newH),KA)); 
+    groundIdeal := radical(sub(eliminate(X, newI + newH),KA)); 
     Q' := select(Q, (
         q -> (
-            radical(sub(eliminateVariables(X, q),KA)) == groundIdeal) 
+            radical(sub(eliminate(X, q),KA)) == groundIdeal) 
         )
     );
     Q,Q'
@@ -59,11 +68,10 @@ strataFromFilteredPD (List, List) := (gI, Q) -> (
     T := (gens F)_{0..((length Q)-2)};
     H := sum(apply(Q / (q -> sub(q, F)), T | {1-sum(T)}, (q,t) -> q*t));
     G := gens gb H;
-    needsPackage "ComprehensiveGBs";
-    J1 := comprehensiveGBMain(G, Depth => 0); --only keep the N=h, and then do E+h
-                                              --not finished: we have to first discard those cases
-                                              --where the one we want is the second branch
-                                              --this J1 is in K[A]
+    HA := eliminate(X|T, H);
+    L := first comprehensiveGBMain(G,HA, Depth => 0);
+    J1 := first L_1;
+    J1
 );
 
 
@@ -77,7 +85,7 @@ feasibleCPDS(List) := (gI)  -> (
     KA := coefficientRing R;
     if isMember(1, I) then return {};
     CPDS := {};
-    Iparam := sub(eliminateVariables(X,I) , KA);
+    Iparam := sub(eliminate(X,I) , KA);
     H := primaryDecomposition(radical(Iparam));
     for h in H do (
         hH := gens h;
@@ -85,7 +93,7 @@ feasibleCPDS(List) := (gI)  -> (
         if Ih == 1 then continue; 
         (Q, Q') := filteredPrimDecomp(gI,hH);
         Qrest := select(Q, q-> not any (Q', p -> p==q));
-        Qrestparam := apply (Qrest, q -> sub(eliminateVariables(X,q),KA));--this should be sub/lift to K[A]
+        Qrestparam := apply (Qrest, q -> sub(eliminate(X,q),KA));--this should be sub/lift to K[A]
         J1 := strataFromFilteredPD (gI,Q);
         J := intersect(J1 , Qrestparam); --this is the J from Prop 3.11
         seg := (h,J,Q);
@@ -94,4 +102,5 @@ feasibleCPDS(List) := (gI)  -> (
     CPDS
 );
 needsPackage "ComprehensiveGBs"
+debug ComprehensiveGBs
 --load "comprehensivePDs.m2"
