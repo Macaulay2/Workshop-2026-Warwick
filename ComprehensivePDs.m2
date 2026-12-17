@@ -11,6 +11,7 @@ hasConstant (Ideal) := I -> (
 );
 
 
+
 --Algorithm 1 of Comprehensive Systems for Primary
 --Decompositions of Parametric Ideals
 --by Yuki Ishihara and Kazurhiro Yokoyama
@@ -53,12 +54,24 @@ strataFromFilteredPD = method();
 strataFromFilteredPD (List, List) := (gI, Q) -> (
     I := ideal gI;
     R := ring I;
-    F := QQ[t_1..t_((length Q)-1), gens R, gens coefficientRing R];
+    X := gens R;
+    cgbData := cgbDataFromRings R;
+    RFlat := cgbData#"RFlat";
+    KA := cgbData#"KU";
+    KAtoRFlat := cgbData#"KUtoRFlat";
+    RtoRFlat := cgbData#"RtoRFlat";
+    RFlattoR := cgbData#"RFlattoR";
+    RFlattoKA := cgbData#"RFlattoKU";
+    XFlat := RtoRFlat \ X;
+    F := QQ[t_1..t_((length Q)-1), gens R, gens coefficientRing R, MonomialOrder => {Lex=> (length Q) -1}| ringOrder R | ringOrder KA];
+    RFlattoF := map(F,RFlat,(gens F)_{length Q - 1..length Q - 1 + numgens RFlat -1});
+    XF := RFlattoF \ XFlat;
+    FtoKA := map(KA,F, toList(length Q -1 + numgens R: 0_KA) | gens KA);
     T := (gens F)_{0..((length Q)-2)};
-    H := sum(apply(Q / (q -> sub(q, F)), T | {1-sum(T)}, (q,t) -> q*t));
+    H := sum(apply(Q / (q -> RFlattoF(q)), T | {1-sum(T)}, (q,t) -> q*t)); --K[T,A,X]
     G := gens gb H;
-    HA := eliminate(X|T, H);
-    L := first comprehensiveGBMain(G,HA, Depth => 0);
+    HA := FtoKA (eliminate(XF|T, H));
+    L := first comprehensiveGroebnerBasis(first entries G, first entries gens HA, Depth => 0);
     J1 := first L_1;
     J1
 );

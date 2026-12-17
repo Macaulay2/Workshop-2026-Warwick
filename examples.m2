@@ -406,5 +406,5 @@ load "ComprehensivePDs.m2"
 
 U= QQ[a];
 R=U[x,y, MonomialOrder => Lex];
-F={(x+a)*y^2, (x+a)*y};
+F={(x+a)*x^2, (x+a)*y};
 feasibleCPDS(F)
